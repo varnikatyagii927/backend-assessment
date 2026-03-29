@@ -1,0 +1,118 @@
+# Backend Developer Assessment
+
+##  Overview
+
+This project is a simple data pipeline built using Flask, FastAPI, and PostgreSQL, all running with Docker.
+
+The idea is straightforward:
+
+* A Flask app serves mock customer data from a JSON file
+* A FastAPI service fetches that data and stores it in a PostgreSQL database
+* The same FastAPI service then exposes APIs to query the stored data
+
+---
+
+##  How it works
+
+1. Flask provides customer data with pagination
+2. FastAPI fetches all the data from Flask
+3. Data is inserted (or updated if it already exists) into PostgreSQL
+4. FastAPI exposes endpoints to read data from the database
+
+---
+
+##  Tech Stack
+
+* Flask (mock API)
+* FastAPI (data ingestion + APIs)
+* PostgreSQL (database)
+* Docker & Docker Compose
+
+---
+
+##  Running the project
+
+Make sure Docker is running, then from the project root:
+
+```bash id="runhuman"
+docker-compose up --build
+```
+
+---
+
+##  Services
+
+* Flask API → http://localhost:5001
+* FastAPI Docs → http://localhost:8000/docs
+* PostgreSQL → localhost:5432
+
+---
+
+##  Available Endpoints
+
+### Flask (Mock Server)
+
+* `GET /api/customers` → get paginated customers
+* `GET /api/customers/{id}` → get a single customer
+* `GET /api/health` → health check
+
+### FastAPI (Pipeline Service)
+
+* `POST /api/ingest` → fetch data from Flask and store in DB
+* `GET /api/customers` → get customers from database
+* `GET /api/customers/{id}` → get a single customer
+
+---
+
+##  Quick Test
+
+### 1. Check Flask
+
+```bash id="test1"
+curl "http://localhost:5001/api/customers?page=1&limit=5"
+```
+
+### 2. Run ingestion
+
+```bash id="test2"
+curl -X POST http://localhost:8000/api/ingest
+```
+
+### 3. Fetch from database
+
+```bash id="test3"
+curl "http://localhost:8000/api/customers?page=1&limit=5"
+```
+
+---
+
+##  Project Structure
+
+```id="structhuman"
+backend-assessment/
+├── docker-compose.yml
+├── README.md
+├── mock-server/
+└── pipeline-service/
+```
+
+---
+
+##  Notes
+
+* Flask runs on port **5001** instead of 5000 (to avoid macOS conflicts)
+* FastAPI runs on port **8000**
+* Data is loaded from a JSON file and stored in PostgreSQL
+
+---
+
+##  Final Thoughts
+
+This project demonstrates a simple but realistic backend setup:
+
+* fetching data from one service,
+* processing it,
+* storing it in a database,
+* and exposing it via APIs.
+
+It’s fully containerized and easy to run with a single command.
